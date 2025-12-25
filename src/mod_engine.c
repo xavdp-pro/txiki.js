@@ -22,6 +22,7 @@
  * THE SOFTWARE.
  */
 
+#include "autoload.h"
 #include "private.h"
 #include "version.h"
 
@@ -140,6 +141,41 @@ static JSValue tjs_evalBytecode(JSContext *ctx, JSValue this_val, int argc, JSVa
     return JS_EvalFunction(ctx, obj);
 }
 
+/* Autoload functions */
+static JSValue tjs_autoload_setRoot(JSContext *ctx, JSValue this_val, int argc, JSValue *argv) {
+    const char *path = JS_ToCString(ctx, argv[0]);
+    if (!path) {
+        return JS_EXCEPTION;
+    }
+    tjs_autoload_set_root(path);
+    JS_FreeCString(ctx, path);
+    return JS_UNDEFINED;
+}
+
+static JSValue tjs_autoload_addPath(JSContext *ctx, JSValue this_val, int argc, JSValue *argv) {
+    const char *path = JS_ToCString(ctx, argv[0]);
+    if (!path) {
+        return JS_EXCEPTION;
+    }
+    tjs_autoload_add_path(path);
+    JS_FreeCString(ctx, path);
+    return JS_UNDEFINED;
+}
+
+static JSValue tjs_autoload_clearPaths(JSContext *ctx, JSValue this_val, int argc, JSValue *argv) {
+    tjs_autoload_clear_paths();
+    return JS_UNDEFINED;
+}
+
+static JSValue tjs_autoload_setDebug(JSContext *ctx, JSValue this_val, int argc, JSValue *argv) {
+    int enabled = JS_ToBool(ctx, argv[0]);
+    if (enabled < 0) {
+        return JS_EXCEPTION;
+    }
+    tjs_autoload_set_debug(enabled);
+    return JS_UNDEFINED;
+}
+
 static const JSCFunctionListEntry tjs_engine_funcs[] = {
     TJS_CFUNC_DEF("setMemoryLimit", 1, tjs_setMemoryLimit),
     TJS_CFUNC_DEF("setMaxStackSize", 1, tjs_setMaxStackSize),
@@ -154,6 +190,13 @@ static const JSCFunctionListEntry tjs_gc_funcs[] = {
     TJS_CFUNC_DEF("run", 0, tjs_gc_run),
     TJS_CFUNC_DEF("setThreshold", 1, tjs_gc_setThreshold),
     TJS_CFUNC_DEF("getThreshold", 0, tjs_gc_getThreshold)
+};
+
+static const JSCFunctionListEntry tjs_autoload_funcs[] = {
+    TJS_CFUNC_DEF("setRoot", 1, tjs_autoload_setRoot),
+    TJS_CFUNC_DEF("addPath", 1, tjs_autoload_addPath),
+    TJS_CFUNC_DEF("clearPaths", 0, tjs_autoload_clearPaths),
+    TJS_CFUNC_DEF("setDebug", 1, tjs_autoload_setDebug)
 };
 /* clang-format on */
 
@@ -174,6 +217,10 @@ void tjs__mod_engine_init(JSContext *ctx, JSValue ns) {
     JSValue gc = JS_NewObjectProto(ctx, JS_NULL);
     JS_SetPropertyFunctionList(ctx, gc, tjs_gc_funcs, countof(tjs_gc_funcs));
     JS_DefinePropertyValueStr(ctx, ns, "gc", gc, JS_PROP_C_W_E);
+
+    JSValue autoload = JS_NewObjectProto(ctx, JS_NULL);
+    JS_SetPropertyFunctionList(ctx, autoload, tjs_autoload_funcs, countof(tjs_autoload_funcs));
+    JS_DefinePropertyValueStr(ctx, ns, "autoload", autoload, JS_PROP_C_W_E);
 
     JS_DefinePropertyValueStr(ctx, ns, "versions", versions, JS_PROP_C_W_E);
 }

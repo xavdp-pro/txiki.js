@@ -22,6 +22,7 @@
  * THE SOFTWARE.
  */
 
+#include "autoload.h"
 #include "mem.h"
 #include "private.h"
 #include "tjs.h"
@@ -288,6 +289,9 @@ TJSRuntime *TJS_NewRuntimeInternal(bool is_worker, TJSRunOptions *options) {
 
     /* loader for ES modules */
     JS_SetModuleLoaderFunc(rt, tjs_module_normalizer, tjs_module_loader, qrt);
+
+    /* autoload handler for global variables (Convention over Configuration) */
+    tjs_autoload_init(rt, qrt);
 
     /* unhandled promise rejection tracker */
     JS_SetHostPromiseRejectionTracker(rt, tjs__promise_rejection_tracker, NULL);

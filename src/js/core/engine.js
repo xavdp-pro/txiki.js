@@ -82,4 +82,17 @@ Object.defineProperty(engine, 'versions', {
     value: Object.freeze(core.versions)
 });
 
+// Autoload API - Convention over Configuration
+Object.defineProperty(engine, 'autoload', {
+    enumerable: true,
+    configurable: false,
+    writable: false,
+    value: {
+        setRoot: (path) => core.autoload.setRoot(path),
+        addPath: (path) => core.autoload.addPath(path),
+        clearPaths: () => core.autoload.clearPaths(),
+        setDebug: (enabled) => core.autoload.setDebug(enabled)
+    }
+});
+
 export default engine;

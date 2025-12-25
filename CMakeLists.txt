@@ -69,6 +69,7 @@ endif()
 find_package(CURL REQUIRED)
 
 add_library(tjs STATIC
+    src/autoload.c
     src/builtins.c
     src/curl-utils.c
     src/curl-websocket.c

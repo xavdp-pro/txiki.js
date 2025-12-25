@@ -157,6 +157,10 @@ if (options.help) {
 
             wasi.start(instance);
         } else {
+            // Set autoload project root to the directory of the main script
+            const absPath = path.resolve(filename);
+            tjs.engine.autoload.setRoot(path.dirname(absPath));
+            
             await core.evalFile(filename);
         }
     } else if (command === 'test') {
