@@ -46,6 +46,7 @@ endmacro()
 
 cpr_option(BUILD_WITH_MIMALLOC "If ON (default), build with mimalloc" ON)
 cpr_option(USE_EXTERNAL_FFI "Specify to use external ffi dependency" OFF)
+cpr_option(BUILD_WITH_MYSQL "If ON, build with MySQL support" ON)
 
 add_subdirectory(deps/quickjs EXCLUDE_FROM_ALL)
 
@@ -77,6 +78,7 @@ add_library(tjs STATIC
     src/eval.c
     src/mem.c
     src/modules.c
+    src/mysql.c
     src/sha1.c
     src/signals.c
     src/timers.c
@@ -166,6 +168,20 @@ target_link_libraries(tjs qjs uv_a m3 sqlite3 CURL::libcurl)
 if (BUILD_WITH_MIMALLOC)
     target_compile_definitions(tjs PRIVATE TJS__HAS_MIMALLOC)
     target_link_libraries(tjs mimalloc-static)
+endif()
+
+# MySQL support
+if (BUILD_WITH_MYSQL)
+    find_library(MYSQL_LIB NAMES mysqlclient mariadbclient)
+    find_path(MYSQL_INCLUDE_DIR NAMES mysql/mysql.h mariadb/mysql.h)
+    if (MYSQL_LIB AND MYSQL_INCLUDE_DIR)
+        message(STATUS "MySQL found: ${MYSQL_LIB}")
+        target_compile_definitions(tjs PRIVATE TJS_HAVE_MYSQL)
+        target_include_directories(tjs PRIVATE ${MYSQL_INCLUDE_DIR})
+        target_link_libraries(tjs ${MYSQL_LIB})
+    else()
+        message(STATUS "MySQL not found, building without MySQL support")
+    endif()
 endif()
 
 add_executable(tjs-cli
